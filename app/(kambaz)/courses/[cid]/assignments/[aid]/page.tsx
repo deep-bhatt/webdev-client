@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import * as client from "../../../client";
 
 const INPUT =
   "w-full rounded border border-neutral-300 bg-white px-3 py-2 font-sans text-sm";
@@ -23,20 +24,33 @@ export default function AssignmentEditor() {
   const existing = useAssignmentsStore((state) =>
     state.assignments.find((a) => a._id === aid && a.course === cid),
   );
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore(
     (state) => state.updateAssignment,
   );
-  const isNew = !existing;
-  const [assignment, setAssignment] = useState<Assignment>(
-    () => existing ?? { ...emptyAssignment, course: cid },
-  );
+  const isNew = aid === "new";
+  const [draft, setAssignment] = useState<Assignment | null>(null);
+  const assignment =
+    draft ?? (isNew ? { ...emptyAssignment, course: cid } : existing);
 
-  const save = () => {
+  useEffect(() => {
+    if (isNew || existing) return;
+    const load = async () => {
+      setAssignments(await client.findAssignmentsForCourse(cid));
+    };
+    load();
+  }, [isNew, existing, cid, setAssignments]);
+
+  if (!assignment) return null;
+
+  const save = async () => {
     if (isNew) {
-      addAssignment({ ...assignment, course: cid });
+      const created = await client.createAssignmentForCourse(cid, assignment);
+      addAssignment(created);
     } else {
-      updateAssignment(assignment);
+      const saved = await client.updateAssignment(assignment);
+      updateAssignment(saved);
     }
     router.push(`/courses/${cid}/assignments`);
   };

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaFileAlt, FaTrash } from "react-icons/fa";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 import DeleteAssignmentDialog from "./DeleteAssignmentDialog";
+import * as client from "../../client";
 
 export default function AssignmentItem({
   cid,
@@ -19,6 +20,12 @@ export default function AssignmentItem({
     (state) => state.deleteAssignment,
   );
   const [confirming, setConfirming] = useState(false);
+
+  const onDeleteAssignment = async () => {
+    await client.deleteAssignment(aid);
+    deleteAssignment(aid);
+    setConfirming(false);
+  };
   return (
     <li className="wd-assignment-list-item mb-3 flex gap-3 border border-neutral-300 border-l-[3px] border-l-green-600 bg-white p-3">
       <FaFileAlt className="mt-1 shrink-0 text-xl text-green-700" />
@@ -39,10 +46,7 @@ export default function AssignmentItem({
       {confirming && (
         <DeleteAssignmentDialog
           title={title}
-          onYes={() => {
-            deleteAssignment(aid);
-            setConfirming(false);
-          }}
+          onYes={onDeleteAssignment}
           onNo={() => setConfirming(false)}
         />
       )}

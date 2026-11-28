@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { Course } from "../store/coursesStore";
 import type { CourseModule } from "../store/modulesStore";
+import type { Assignment } from "../store/assignmentsStore";
 
 const axiosWithCredentials = axios.create({ withCredentials: true });
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
@@ -61,5 +62,27 @@ export const deleteModule = async (moduleId: string) => {
 
 export const updateModule = async (module: CourseModule) => {
   const { data } = await axios.put(`${MODULES_API}/${module._id}`, module);
+  return data;
+};
+
+const ASSIGNMENTS_API = `${HTTP_SERVER}/api/assignments`;
+
+export const findAssignmentsForCourse = async (courseId: string) => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}/assignments`);
+  return data;
+};
+
+export const createAssignmentForCourse = async (courseId: string, assignment: Assignment) => {
+  const { data } = await axios.post(`${COURSES_API}/${courseId}/assignments`, assignment);
+  return data;
+};
+
+export const updateAssignment = async (assignment: Assignment) => {
+  const { data } = await axios.put(`${ASSIGNMENTS_API}/${assignment._id}`, assignment);
+  return data;
+};
+
+export const deleteAssignment = async (assignmentId: string) => {
+  const { data } = await axios.delete(`${ASSIGNMENTS_API}/${assignmentId}`);
   return data;
 };
