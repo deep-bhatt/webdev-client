@@ -13,7 +13,11 @@ const LINKS = [
   { href: "/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false },
   { href: "https://kambaz.dev/book/ch3", id: "wd-toc-book-ch3-link", label: "Book Ch3", match: () => false },
   { href: "https://kambaz.dev/book/ch4", id: "wd-toc-book-ch4-link", label: "Book Ch4", match: () => false },
+  { href: "https://kambaz.dev/book/ch5", id: "wd-toc-book-ch5-link", label: "Book Ch5", match: () => false },
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
+  { href: "https://github.com/deep-bhatt/webdev-client", id: "wd-github", label: "Client GitHub", match: () => false },
+  { href: "https://github.com/deep-bhatt/webdev-server", id: "wd-server-github", label: "Server GitHub", match: () => false },
+  { href: "https://webdev-server.onrender.com", id: "wd-server-url", label: "Server", match: () => false },
 ] as const;
 
 const activeStyle = {

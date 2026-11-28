@@ -5,9 +5,6 @@ export default function Labs() {
     <div id="wd-labs">
       <h1>Labs</h1>
       <h3 id="wd-student-name">Deep Dushyantkumar Bhatt</h3>
-      <a href="https://github.com/deep-bhatt/webdev-client" id="wd-github">
-        GitHub repository
-      </a>
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
@@ -25,7 +22,7 @@ export default function Labs() {
         </li>
         <li>
           <Link href="/labs/lab5" id="wd-lab5-link">
-            Lab 5
+            Lab 5: RESTful Web APIs
           </Link>
         </li>
         <li>
