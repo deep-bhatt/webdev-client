@@ -6,3 +6,15 @@ export const fetchWelcomeMessage = async () => {
   const response = await axios.get(`${HTTP_SERVER}/lab5/welcome`);
   return response.data;
 };
+
+const ASSIGNMENT_API = `${HTTP_SERVER}/lab5/assignment`;
+
+export const fetchAssignment = async () => {
+  const response = await axios.get(ASSIGNMENT_API);
+  return response.data;
+};
+
+export const updateTitle = async (title: string) => {
+  const response = await axios.get(`${ASSIGNMENT_API}/title/${title}`);
+  return response.data;
+};
