@@ -6,11 +6,8 @@ import { FaAlignJustify } from "react-icons/fa";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
-import {
-  isEnrolled,
-  useEnrollmentsStore,
-} from "../../store/enrollmentsStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -20,13 +17,25 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const [loaded, setLoaded] = useState(false);
   const { currentUser } = useAccountContext();
   const router = useRouter();
-  const blocked =
-    !!currentUser && !isEnrolled(enrollments, currentUser._id, courseId);
+  const blocked = !!currentUser && loaded && !course;
+
+  useEffect(() => {
+    const load = async () => {
+      setCourses(
+        currentUser
+          ? await client.findMyCourses()
+          : await client.fetchAllCourses(),
+      );
+      setLoaded(true);
+    };
+    load();
+  }, [currentUser, setCourses]);
 
   useEffect(() => {
     if (blocked) router.push("/dashboard");

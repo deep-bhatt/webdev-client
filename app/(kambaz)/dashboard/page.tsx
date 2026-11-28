@@ -1,35 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
+import * as client from "../courses/client";
 import { useAccountContext } from "../account/AccountContext";
 import {
   emptyCourse,
   useCoursesStore,
   type Course,
 } from "../store/coursesStore";
-import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
 
 const FIELD =
   "block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5";
 
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const addCourse = useCoursesStore((state) => state.addCourse);
   const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const [course, setCourse] = useState<Course>(emptyCourse);
   const [showAllCourses, setShowAllCourses] = useState(false);
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
   const { currentUser } = useAccountContext();
-  const visibleCourses =
-    currentUser && !showAllCourses
-      ? courses.filter((c) => isEnrolled(enrollments, currentUser._id, c._id))
-      : courses;
+  const showingAll = !!currentUser && showAllCourses;
+  const visibleCourses = showingAll ? allCourses : courses;
 
-  const add = () => {
-    const newCourse = addCourse(course);
-    if (currentUser) enroll(currentUser._id, newCourse._id);
+  useEffect(() => {
+    const load = async () => {
+      setCourses(
+        currentUser
+          ? await client.findMyCourses()
+          : await client.fetchAllCourses(),
+      );
+    };
+    load();
+  }, [currentUser, setCourses]);
+
+  useEffect(() => {
+    if (!showingAll) return;
+    const loadAll = async () => {
+      setAllCourses(await client.fetchAllCourses());
+    };
+    loadAll();
+  }, [showingAll]);
+
+  const refreshAll = async () => {
+    if (showingAll) setAllCourses(await client.fetchAllCourses());
+  };
+
+  const onAddCourse = async () => {
+    const newCourse = await client.createCourse(course);
+    addCourse(newCourse);
+    await refreshAll();
+  };
+
+  const onUpdateCourse = async () => {
+    const saved = await client.updateCourse(course);
+    updateCourse(saved);
+    await refreshAll();
+  };
+
+  const onDeleteCourse = async (courseId: string) => {
+    await client.deleteCourse(courseId);
+    deleteCourse(courseId);
+    await refreshAll();
+  };
+
+  const onEnroll = async (c: Course) => {
+    if (!currentUser) return;
+    await client.enrollIntoCourse(currentUser._id, c._id);
+    addCourse(c);
+  };
+
+  const onUnenroll = async (c: Course) => {
+    if (!currentUser) return;
+    await client.unenrollFromCourse(currentUser._id, c._id);
+    deleteCourse(c._id);
   };
 
   return (
@@ -57,7 +104,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={add}
+          onClick={onAddCourse}
         >
           Add
         </button>
@@ -65,7 +112,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={onUpdateCourse}
         >
           Update
         </button>
@@ -105,7 +152,7 @@ export default function Dashboard() {
       </div>
       <hr />
       <h2 id="wd-dashboard-published">
-        {currentUser && showAllCourses ? "All Courses" : "Published Courses"} (
+        {showingAll ? "All Courses" : "Published Courses"} (
         {visibleCourses.length})
       </h2>
       <hr />
@@ -114,7 +161,15 @@ export default function Dashboard() {
         className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
       >
         {visibleCourses.map((c) => (
-          <CourseCard key={c._id} course={c} onEdit={() => setCourse(c)} />
+          <CourseCard
+            key={c._id}
+            course={c}
+            enrolled={courses.some((m) => m._id === c._id)}
+            onEdit={() => setCourse(c)}
+            onDelete={() => onDeleteCourse(c._id)}
+            onEnroll={() => onEnroll(c)}
+            onUnenroll={() => onUnenroll(c)}
+          />
         ))}
       </div>
     </div>
