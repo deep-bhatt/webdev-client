@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import * as client from "../client";
 import { emptyUser, useAccountContext } from "../AccountContext";
 
 const INPUT =
@@ -16,7 +18,7 @@ export default function Signup() {
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signup = () => {
+  const signup = async () => {
     if (!username || !password) {
       setError("Username and password are required.");
       return;
@@ -25,13 +27,15 @@ export default function Signup() {
       setError("Passwords do not match.");
       return;
     }
-    setCurrentUser({
-      ...emptyUser,
-      _id: crypto.randomUUID(),
-      username,
-      password,
-    });
-    router.push("/account/profile");
+    try {
+      const current = await client.signup({ ...emptyUser, username, password });
+      setCurrentUser(current);
+      router.push("/account/profile");
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message ?? "Unable to sign up.");
+      }
+    }
   };
 
   return (
