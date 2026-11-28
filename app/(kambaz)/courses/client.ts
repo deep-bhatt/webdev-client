@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { Course } from "../store/coursesStore";
+import type { CourseModule } from "../store/modulesStore";
 
 const axiosWithCredentials = axios.create({ withCredentials: true });
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
@@ -38,5 +39,27 @@ export const enrollIntoCourse = async (userId: string, courseId: string) => {
 
 export const unenrollFromCourse = async (userId: string, courseId: string) => {
   const { data } = await axiosWithCredentials.delete(`${USERS_API}/${userId}/courses/${courseId}`);
+  return data;
+};
+
+const MODULES_API = `${HTTP_SERVER}/api/modules`;
+
+export const findModulesForCourse = async (courseId: string) => {
+  const response = await axios.get(`${COURSES_API}/${courseId}/modules`);
+  return response.data;
+};
+
+export const createModuleForCourse = async (courseId: string, module: Partial<CourseModule>) => {
+  const response = await axios.post(`${COURSES_API}/${courseId}/modules`, module);
+  return response.data;
+};
+
+export const deleteModule = async (moduleId: string) => {
+  const response = await axios.delete(`${MODULES_API}/${moduleId}`);
+  return response.data;
+};
+
+export const updateModule = async (module: CourseModule) => {
+  const { data } = await axios.put(`${MODULES_API}/${module._id}`, module);
   return data;
 };
