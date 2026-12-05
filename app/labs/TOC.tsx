@@ -19,7 +19,7 @@ const LINKS = [
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   { href: "https://github.com/deep-bhatt/webdev-client", id: "wd-github", label: "Client GitHub", match: () => false },
   { href: "https://github.com/deep-bhatt/webdev-server", id: "wd-server-github", label: "Server GitHub", match: () => false },
-  { href: "https://webdev-server-5q5k.onrender.com", id: "wd-server-url", label: "Server", match: () => false },
+  { href: "https://webdev-server-a6-n4m0.onrender.com", id: "wd-server-url", label: "Server", match: () => false },
 ] as const;
 
 const activeStyle = {
