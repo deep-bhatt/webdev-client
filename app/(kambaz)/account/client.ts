@@ -30,11 +30,6 @@ export const signout = async () => {
   return response.data;
 };
 
-export const findUsersForCourse = async (courseId: string) => {
-  const response = await axios.get(`${HTTP_SERVER}/api/courses/${courseId}/users`);
-  return response.data;
-};
-
 export const createUser = async (user: Partial<User>) => {
   const response = await axios.post(USERS_API, user);
   return response.data;
